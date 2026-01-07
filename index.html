@@ -1,0 +1,1745 @@
+<html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz Template</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    .textured-bg {
+      background-image: 
+        repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(255,255,255,.03) 10px, rgba(255,255,255,.03) 20px),
+        repeating-linear-gradient(-45deg, transparent, transparent 10px, rgba(0,0,0,.03) 10px, rgba(0,0,0,.03) 20px);
+    }
+    
+    .card-texture {
+      background-image: 
+        radial-gradient(circle at 20% 50%, rgba(255,255,255,.05) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(255,255,255,.03) 0%, transparent 50%);
+    }
+    
+    .quiz-option {
+      transition: all 0.3s ease;
+      background-image: linear-gradient(135deg, transparent 0%, rgba(255,255,255,.02) 100%);
+    }
+    
+    .quiz-option:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+    }
+    
+    .quiz-option.selected {
+      transform: scale(1.02);
+    }
+    
+    .progress-bar {
+      transition: width 0.5s ease;
+    }
+    
+    .fade-in {
+      animation: fadeIn 0.5s ease;
+    }
+    
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .slide-in-left {
+      animation: slideInLeft 0.6s ease;
+    }
+    
+    @keyframes slideInLeft {
+      from {
+        opacity: 0;
+        transform: translateX(-50px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .slide-in-right {
+      animation: slideInRight 0.6s ease;
+    }
+    
+    @keyframes slideInRight {
+      from {
+        opacity: 0;
+        transform: translateX(50px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .scale-in {
+      animation: scaleIn 0.5s ease;
+    }
+    
+    @keyframes scaleIn {
+      from {
+        opacity: 0;
+        transform: scale(0.8);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .bounce-in {
+      animation: bounceIn 0.8s ease;
+    }
+    
+    @keyframes bounceIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.3);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.05);
+      }
+      70% {
+        transform: scale(0.9);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    .timer-pulse {
+      animation: pulse 1s ease-in-out infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.7;
+      }
+    }
+
+    .btn-texture {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-texture::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 100%);
+      pointer-events: none;
+    }
+  </style>
+  <style>
+    /* Specific reductions for registration and results pages inside the container */
+    #quiz-container > div,
+    #quiz-container .max-w-3xl,
+    #quiz-container .max-w-2xl,
+    #quiz-container .max-w-md,
+    #quiz-container .max-w-4xl,
+    #quiz-container .max-w-5xl {
+      max-width: 640px !important;
+      width: calc(100% - 2rem) !important;
+      padding: 0.75rem !important;
+      margin: 0 auto !important;
+      box-sizing: border-box !important;
+    }
+
+    /* Reduce the largest headings used on result and welcome screens */
+    #quiz-container .text-7xl { font-size: 2.5rem !important; }
+    #quiz-container .text-6xl { font-size: 2rem !important; }
+    #quiz-container .text-5xl { font-size: 1.5rem !important; }
+
+    /* Make form controls more compact on registration page */
+    #quiz-container input,
+    #quiz-container textarea,
+    #quiz-container select,
+    #quiz-container button {
+      font-size: 0.95rem !important;
+    }
+
+    /* Reduce spacing inside cards */
+    #quiz-container .p-8 { padding: 0.75rem !important; }
+    #quiz-container .px-8 { padding-left: 0.75rem !important; padding-right: 0.75rem !important; }
+    #quiz-container .space-y-4 > * + * { margin-top: 0.6rem !important; }
+
+    @media (max-width: 480px) {
+      #quiz-container > div,
+      #quiz-container .max-w-3xl,
+      #quiz-container .max-w-2xl,
+      #quiz-container .max-w-md {
+        max-width: 100% !important;
+        width: calc(100% - 1rem) !important;
+        padding: 0.5rem !important;
+      }
+      #quiz-container .text-7xl { font-size: 1.8rem !important; }
+      #quiz-container .text-6xl { font-size: 1.5rem !important; }
+      #quiz-container .text-5xl { font-size: 1.2rem !important; }
+      #quiz-container input, #quiz-container select, #quiz-container textarea { font-size: 0.9rem !important; }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <style>
+    /* Global reduced layout for all screens to keep content within viewport */
+    /* Reduce large paddings and card widths */
+    .p-8 { padding: 1rem !important; }
+    .px-8 { padding-left: 1rem !important; padding-right: 1rem !important; }
+    #quiz-container { padding: 0.75rem !important; }
+
+    /* Reduce max widths of major containers so cards are narrower */
+    .max-w-5xl, .max-w-4xl, .max-w-3xl, .max-w-2xl, .max-w-md {
+      max-width: 640px !important;
+      width: calc(100% - 2rem) !important;
+      margin: 0 auto;
+    }
+
+    /* Reduce very large headings globally */
+    .text-6xl { font-size: 2.25rem !important; }
+    .text-5xl { font-size: 1.75rem !important; }
+
+    /* Slightly smaller general font sizing for tight layouts */
+    body { font-size: 15px; }
+
+    /* Make buttons and option blocks slightly more compact */
+    .quiz-option { padding: 0.75rem !important; }
+    .btn-texture.px-8 { padding-left: 0.75rem !important; padding-right: 0.75rem !important; }
+
+    /* Keep additional reductions for very small screens */
+    @media (max-width: 480px) {
+      .max-w-5xl, .max-w-4xl, .max-w-3xl, .max-w-2xl, .max-w-md {
+        max-width: 100% !important;
+        width: calc(100% - 1rem) !important;
+      }
+      .text-6xl { font-size: 1.6rem !important; }
+      .text-5xl { font-size: 1.3rem !important; }
+      .p-8 { padding: 0.75rem !important; }
+      .px-8 { padding-left: 0.5rem !important; padding-right: 0.5rem !important; }
+      body { font-size: 14px; }
+    }
+  </style>
+ <style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.m-0{margin:0px}.mb-4{margin-bottom:1rem}.mb-6{margin-bottom:1.5rem}.mb-8{margin-bottom:2rem}.mb-2{margin-bottom:0.5rem}.mr-3{margin-right:0.75rem}.mb-1{margin-bottom:0.25rem}.mt-4{margin-top:1rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.h-3{height:0.75rem}.h-8{height:2rem}.max-h-48{max-height:12rem}.min-h-full{min-height:100%}.w-full{width:100%}.w-8{width:2rem}.max-w-2xl{max-width:42rem}.max-w-md{max-width:28rem}.max-w-3xl{max-width:48rem}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-2{gap:0.5rem}.gap-4{gap:1rem}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.rounded-2xl{border-radius:1rem}.rounded-xl{border-radius:0.75rem}.rounded-lg{border-radius:0.5rem}.rounded-full{border-radius:9999px}.border-2{border-width:2px}.border-t-2{border-top-width:2px}.p-0{padding:0px}.p-8{padding:2rem}.p-5{padding:1.25rem}.p-4{padding:1rem}.p-6{padding:1.5rem}.px-8{padding-left:2rem;padding-right:2rem}.py-4{padding-top:1rem;padding-bottom:1rem}.px-4{padding-left:1rem;padding-right:1rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.pt-4{padding-top:1rem}.text-left{text-align:left}.text-center{text-align:center}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-6xl{font-size:3.75rem;line-height:1}.text-5xl{font-size:3rem;line-height:1}.text-7xl{font-size:4.5rem;line-height:1}.font-bold{font-weight:700}.font-semibold{font-weight:600}.font-medium{font-weight:500}.opacity-90{opacity:0.9}.opacity-70{opacity:0.7}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-opacity{transition-property:opacity;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.hover\:scale-105:hover{--tw-scale-x:1.05;--tw-scale-y:1.05;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:opacity-100:hover{opacity:1}.hover\:shadow-lg:hover{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.disabled\:cursor-not-allowed:disabled{cursor:not-allowed}.disabled\:opacity-50:disabled{opacity:0.5}</style></head>
+ <body class="w-full min-h-full flex items-center justify-center p-0 m-0 textured-bg" style="background-color: rgb(15, 23, 42); color: rgb(241, 245, 249); font-family: Inter, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;">
+  <div id="quiz-container" class="w-full min-h-full flex items-center justify-center p-8">
+        <div class="bounce-in max-w-2xl w-full rounded-2xl p-8 shadow-2xl card-texture" style="background-color: #1e293b;">
+          <div class="text-center">
+            <div class="text-6xl mb-6 scale-in">
+              <img src="chaturya-icon.png"
+                            </div>
+            <h1 id="quiz-title" class="font-bold mb-4 fade-in" style="font-size: 32px; color: #f1f5f9;">BASAVA ADHYANA KENDRA</h1>
+            <p id="quiz-description" class="mb-8 opacity-90 fade-in" style="font-size: 17.6px; color: #f1f5f9;">QUIZ</p>
+            <div class="flex items-center justify-center gap-4 mb-8 slide-in-left">
+              <div class="flex items-center gap-2">
+                <span class="text-3xl">📝</span>
+                <span style="font-size: 16px; color: #f1f5f9;">5 Questions</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-3xl">⏱️</span>
+                <span style="font-size: 16px; color: #f1f5f9;">1 Min Per Question</span>
+              </div>
+            </div>
+
+            <div class="space-y-4">
+              <button id="register-button" class="btn-texture w-full px-8 py-4 rounded-xl font-semibold transition-all hover:scale-105 hover:shadow-lg slide-in-right" style="background-color: #3b82f6; color: white; font-size: 17.6px; animation-delay: 0.2s;">
+                👤 Register to Take Quiz
+              </button>
+              
+              <button id="admin-button" class="btn-texture w-full px-8 py-4 rounded-xl font-semibold transition-all hover:scale-105 hover:shadow-lg border-2 slide-in-right" style="background-color: transparent; border-color: #64748b; color: #f1f5f9; font-size: 16px; animation-delay: 0.3s;">
+                🔐 Admin View
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Firebase DB -->
+<script type="module" src="db.js"></script>
+
+<!-- Your existing quiz script -->
+<script src="quiz.js"></script>
+
+  <script>
+    const defaultConfig = {
+      background_color: "#0f172a",
+      card_color: "#1e293b",
+      text_color: "#f1f5f9",
+      primary_button_color: "#3b82f6",
+      secondary_button_color: "#64748b",
+      font_family: "Inter",
+      font_size: 16,
+      quiz_title: "BASAVA ADHYANA KENDRA",
+      quiz_description: "QUIZ",
+      start_button_text: "Start Quiz",
+      next_button_text: "Next Question",
+      
+      register_button_text: "Register to Take Quiz",
+      admin_button_text: "Admin View",
+      results_title: "Quiz Complete!",
+      results_message: "You scored"
+    };
+
+    let config = {};
+    let currentQuestion = 0;
+    let score = 0;
+    let selectedAnswer = null;
+    let quizState = 'welcome';
+    let currentUser = null;
+    let allResults = [];
+    let shuffledQuestions = [];
+    let timerInterval = null;
+    let timeRemaining = 60; // 1 minute per question
+    
+    function shuffleArray(array) {
+      const shuffled = [...array];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      return shuffled;
+    }
+    
+    function startTimer() {
+      timeRemaining = 60; // Reset to 1 minute for each question
+      if (timerInterval) clearInterval(timerInterval);
+
+      // Immediately update the display so the user sees the correct starting time
+      updateTimerDisplay();
+
+      timerInterval = setInterval(() => {
+        timeRemaining--;
+        updateTimerDisplay();
+
+        if (timeRemaining <= 0) {
+          clearInterval(timerInterval);
+          // Time's up - move to next question
+          if (currentQuestion < shuffledQuestions.length - 1) {
+            currentQuestion++;
+            selectedAnswer = null;
+            renderQuestion();
+          } else {
+            stopTimer();
+            quizState = 'results';
+            renderResults();
+          }
+        }
+      }, 1000);
+    }
+    
+    function updateTimerDisplay() {
+      const timerElement = document.getElementById('timer-display');
+      if (timerElement) {
+        const minutes = Math.floor(timeRemaining / 60);
+        const seconds = timeRemaining % 60;
+        timerElement.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        
+        if (timeRemaining <= 10) {
+          timerElement.classList.add('timer-pulse');
+          timerElement.style.color = '#ef4444';
+        } else {
+          timerElement.classList.remove('timer-pulse');
+          timerElement.style.color = config.primary_button_color || defaultConfig.primary_button_color;
+        }
+      }
+    }
+    
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    const quizData = [
+      {
+        question: "What is the capital of France?",
+        options: ["London", "Berlin", "Paris", "Madrid"],
+        correct: 2
+      },
+      {
+        question: "Which planet is known as the Red Planet?",
+        options: ["Venus", "Mars", "Jupiter", "Saturn"],
+        correct: 1
+      },
+      {
+        question: "What is 2 + 2?",
+        options: ["3", "4", "5", "6"],
+        correct: 1
+      },
+      {
+        question: "Who painted the Mona Lisa?",
+        options: ["Van Gogh", "Picasso", "Leonardo da Vinci", "Michelangelo"],
+        correct: 2
+      },
+      {
+        question: "What is the largest ocean on Earth?",
+        options: ["Atlantic", "Indian", "Arctic", "Pacific"],
+        correct: 3
+      }
+    ];
+
+    const dataHandler = {
+      onDataChanged(data) {
+        allResults = data;
+        if (quizState === 'admin') {
+          renderAdmin();
+        }
+      }
+    };
+
+    async function initDataSDK() {
+      if (window.dataSdk) {
+        const result = await window.dataSdk.init(dataHandler);
+        if (!result.isOk) {
+          console.error("Failed to initialize data SDK");
+        }
+      }
+    }
+
+    function applyStyles() {
+      const baseSize = config.font_size || defaultConfig.font_size;
+      const customFont = config.font_family || defaultConfig.font_family;
+      const fontStack = `${customFont}, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif`;
+      
+      document.body.style.backgroundColor = config.background_color || defaultConfig.background_color;
+      document.body.style.color = config.text_color || defaultConfig.text_color;
+      document.body.style.fontFamily = fontStack;
+    }
+
+    function renderWelcome() {
+      const baseSize = config.font_size || defaultConfig.font_size;
+      const container = document.getElementById('quiz-container');
+      
+      container.innerHTML = `
+        <div class="bounce-in max-w-2xl w-full rounded-2xl p-8 shadow-2xl card-texture" style="background-color: ${config.card_color || defaultConfig.card_color};">
+          <div class="text-center">
+            <div class="text-6xl mb-6 scale-in">
+              <img id="site-logo" src="${config.logo_url || 'basavakendra.png'}" alt="Basava " class="h-24 w-auto mb-6 scale-in" style="display:block; margin:0 auto;"></div>
+            <h1 id="quiz-title" class="font-bold mb-4 fade-in" style="font-size: ${baseSize * 2}px; color: ${config.text_color || defaultConfig.text_color};">${config.quiz_title || defaultConfig.quiz_title}</h1>
+            <p id="quiz-description" class="mb-8 opacity-90 fade-in" style="font-size: ${baseSize * 1.1}px; color: ${config.text_color || defaultConfig.text_color};">${config.quiz_description || defaultConfig.quiz_description}</p>
+            <div class="flex items-center justify-center gap-4 mb-8 slide-in-left">
+              <div class="flex items-center gap-2">
+                <span class="text-3xl">📝</span>
+                <span style="font-size: ${baseSize}px; color: ${config.text_color || defaultConfig.text_color};">${quizData.length} Questions</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-3xl">⏱️</span>
+                <span style="font-size: ${baseSize}px; color: ${config.text_color || defaultConfig.text_color};">1 Min Per Question</span>
+              </div>
+            </div>
+
+            <div class="space-y-4">
+              <button id="register-button" class="btn-texture w-full px-8 py-4 rounded-xl font-semibold transition-all hover:scale-105 hover:shadow-lg slide-in-right" style="background-color: ${config.primary_button_color || defaultConfig.primary_button_color}; color: white; font-size: ${baseSize * 1.1}px; animation-delay: 0.2s;">
+                👤 ${config.register_button_text || defaultConfig.register_button_text}
+              </button>
+              
+              <button id="admin-button" class="btn-texture w-full px-8 py-4 rounded-xl font-semibold transition-all hover:scale-105 hover:shadow-lg border-2 slide-in-right" style="background-color: transparent; border-color: ${config.secondary_button_color || defaultConfig.secondary_button_color}; color: ${config.text_color || defaultConfig.text_color}; font-size: ${baseSize}px; animation-delay: 0.3s;">
+                🔐 ${config.admin_button_text || defaultConfig.admin_button_text}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('register-button').addEventListener('click', () => {
+        renderRegistration();
+      });
+
+      document.getElementById('admin-button').addEventListener('click', () => {
+        quizState = 'adminLogin';
+        renderAdminLogin();
+      });
+    }
+
+    function renderRegistration() {
+      const baseSize = config.font_size || defaultConfig.font_size;
+      const container = document.getElementById('quiz-container');
+      
+      container.innerHTML = `
+        <div class="slide-in-left max-w-md w-full rounded-2xl p-8 shadow-2xl card-texture" style="background-color: ${config.card_color || defaultConfig.card_color};">
+          <button id="back-button" class="mb-6 flex items-center gap-2 opacity-70 hover:opacity-100 transition-opacity fade-in" style="color: ${config.text_color || defaultConfig.text_color}; font-size: ${baseSize}px;">
+            ← Back
+          </button>
+          
+          <div class="text-center mb-8">
+            <div class="text-5xl mb-4 bounce-in">   </div>
+            <h2 class="font-bold scale-in" style="font-size: ${baseSize * 1.8}px; color: ${config.text_color || defaultConfig.text_color};">Register</h2>
+          </div>
+
+          <form id="registration-form" class="space-y-5">
+            <div>
+              <label for="name" class="block mb-2 font-medium" style="font-size: ${baseSize}px; color: ${config.text_color || defaultConfig.text_color};">Full Name</label>
+              <input type="text" id="name" required 
+                     class="w-full px-4 py-3 rounded-lg border-2 focus:outline-none transition-all"
+                     placeholder="Enter your full name"
+                     style="background-color: ${config.background_color || defaultConfig.background_color}; 
+                            border-color: ${config.secondary_button_color || defaultConfig.secondary_button_color}; 
+                            color: ${config.text_color || defaultConfig.text_color};
+                            font-size: ${baseSize}px;">
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label for="year" class="block mb-2 font-medium" style="font-size: ${baseSize}px; color: ${config.text_color || defaultConfig.text_color};">Year</label>
+                <select id="year" required 
+                       class="w-full px-4 py-3 rounded-lg border-2 focus:outline-none transition-all"
+                       style="background-color: ${config.background_color || defaultConfig.background_color}; 
+                              border-color: ${config.secondary_button_color || defaultConfig.secondary_button_color}; 
+                              color: ${config.text_color || defaultConfig.text_color};
+                              font-size: ${baseSize}px;">
+                  <option value="">Select</option>
+                  <option value="1">1st Year</option>
+                  <option value="2">2nd Year</option>
+                  <option value="3">3rd Year</option>
+                  <option value="4">4th Year</option>
+                </select>
+              </div>
+              <div>
+                <label for="class" class="block mb-2 font-medium" style="font-size: ${baseSize}px; color: ${config.text_color || defaultConfig.text_color};">Class</label>
+                <select id="class" required 
+                       class="w-full px-4 py-3 rounded-lg border-2 focus:outline-none transition-all"
+                       style="background-color: ${config.background_color || defaultConfig.background_color}; 
+                              border-color: ${config.secondary_button_color || defaultConfig.secondary_button_color}; 
+                              color: ${config.text_color || defaultConfig.text_color};
+                              font-size: ${baseSize}px;">
+                  <option value="">Select</option>
+                  <option value="A">Class A</option>
+                  <option value="B">Class B</option>
+                  <option value="C">Class C</option>
+                  <option value="D">Class D</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="email" class="block mb-2 font-medium" style="font-size: ${baseSize}px; color: ${config.text_color || defaultConfig.text_color};">Email</label>
+              <input type="email" id="email" required 
+                     class="w-full px-4 py-3 rounded-lg border-2 focus:outline-none transition-all"
+                     placeholder="your.email@example.com"
+                     style="background-color: ${config.background_color || defaultConfig.background_color}; 
+                            border-color: ${config.secondary_button_color || defaultConfig.secondary_button_color}; 
+                            color: ${config.text_color || defaultConfig.text_color};
+                            font-size: ${baseSize}px;">
+            </div>
+
+            <div>
+              <label for="register_number" class="block mb-2 font-medium" style="font-size: ${baseSize}px; color: ${config.text_color || defaultConfig.text_color};">Register Number</label>
+              <input type="text" id="register_number" required 
+                     class="w-full px-4 py-3 rounded-lg border-2 focus:outline-none transition-all"
+                     placeholder="Enter your register number"
+                     style="background-color: ${config.background_color || defaultConfig.background_color}; 
+                            border-color: ${config.secondary_button_color || defaultConfig.secondary_button_color}; 
+                            color: ${config.text_color || defaultConfig.text_color};
+                            font-size: ${baseSize}px;">
+            </div>
+
+            <button type="submit" class="btn-texture w-full px-6 py-4 rounded-xl font-semibold transition-all hover:scale-105" style="background-color: ${config.primary_button_color || defaultConfig.primary_button_color}; color: white; font-size: ${baseSize * 1.1}px;">
+              Start Quiz →
+            </button>
+          </form>
+        </div>
+      `;
+
+      document.getElementById('back-button').addEventListener('click', () => {
+        quizState = 'welcome';
+        renderWelcome();
+      });
+
+      document.getElementById('registration-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('name').value;
+        const year = document.getElementById('year').value;
+        const classValue = document.getElementById('class').value;
+        const email = document.getElementById('email').value;
+        const registerNumber = document.getElementById('register_number').value;
+
+        currentUser = { 
+          name, 
+          year, 
+          class: classValue, 
+          email, 
+          registerNumber,
+          role: 'user' 
+        };
+
+        // Save registration to Firestore if helper is available
+        if (window.saveRegistration) {
+          try {
+            const res = await window.saveRegistration(currentUser);
+            if (res.isOk) {
+              currentUser.id = res.id;
+              console.log('Registration saved:', res.id);
+            } else {
+              console.warn('Failed to save registration:', res.error);
+            }
+          } catch (err) {
+            console.error('Error saving registration', err);
+          }
+        }
+
+        quizState = 'quiz';
+        currentQuestion = 0;
+        score = 0;
+        selectedAnswer = null;
+        shuffledQuestions = shuffleArray([...quizData]);
+        startTimer();
+        renderQuestion();
+      });
+    }
+
+    function renderQuestion() {
+      const baseSize = config.font_size || defaultConfig.font_size;
+      const container = document.getElementById('quiz-container');
+      const question = shuffledQuestions[currentQuestion];
+      
+      container.innerHTML = `
+        <div class="slide-in-right max-w-3xl w-full rounded-2xl p-8 shadow-2xl card-texture" style="background-color: ${config.card_color || defaultConfig.card_color};">
+          <div class="mb-6">
+            <div class="flex justify-between items-center mb-4">
+              <span style="font-size: ${baseSize * 0.9}px; color: ${config.text_color || defaultConfig.text_color}; opacity: 0.8;">Question ${currentQuestion + 1} of ${shuffledQuestions.length}</span>
+              <div class="flex items-center gap-4">
+                <span style="font-size: ${baseSize * 0.9}px; color: ${config.text_color || defaultConfig.text_color}; opacity: 0.8;">Score: ${score}/${shuffledQuestions.length}</span>
+                <div class="flex items-center gap-2 px-4 py-2 rounded-lg" style="background-color: ${config.background_color || defaultConfig.background_color};">
+                  <span style="font-size: ${baseSize * 0.8}px; color: ${config.text_color || defaultConfig.text_color}; opacity: 0.7;">⏱️</span>
+                  <span id="timer-display" class="font-bold" style="font-size: ${baseSize * 1.1}px; color: ${config.primary_button_color || defaultConfig.primary_button_color};">1:25</span>
+                </div>
+              </div>
+            </div>
+            <div class="w-full rounded-full h-3 mb-6 overflow-hidden" style="background-color: ${config.secondary_button_color || defaultConfig.secondary_button_color}; opacity: 0.3;">
+              <div class="progress-bar h-3 rounded-full" style="width: ${((currentQuestion) / shuffledQuestions.length) * 100}%; background: linear-gradient(90deg, ${config.primary_button_color || defaultConfig.primary_button_color}, ${config.primary_button_color || defaultConfig.primary_button_color}dd);"></div>
+            </div>
+          </div>
+          
+          <h2 class="font-bold mb-8 scale-in" style="font-size: ${baseSize * 1.5}px; color: ${config.text_color || defaultConfig.text_color};">${question.question}</h2>
+          
+          <div class="space-y-4 mb-8" id="options-container">
+            ${question.options.map((option, index) => `
+              <button class="quiz-option slide-in-left w-full text-left p-5 rounded-xl font-medium border-2 transition-all" 
+                      data-index="${index}"
+                      style="background-color: ${config.card_color || defaultConfig.card_color}; 
+                             border-color: ${config.secondary_button_color || defaultConfig.secondary_button_color}; 
+                             color: ${config.text_color || defaultConfig.text_color};
+                             font-size: ${baseSize}px;
+                             animation-delay: ${index * 0.1}s;">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-full mr-3" style="background-color: ${config.secondary_button_color || defaultConfig.secondary_button_color}; opacity: 0.5; font-size: ${baseSize * 0.9}px;">${String.fromCharCode(65 + index)}</span>
+                ${option}
+              </button>
+            `).join('')}
+          </div>
+          
+          <button id="next-button" disabled class="btn-texture w-full px-6 py-4 rounded-xl font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed" style="background-color: ${config.primary_button_color || defaultConfig.primary_button_color}; color: white; font-size: ${baseSize * 1.1}px;">
+            ${config.next_button_text || defaultConfig.next_button_text}
+          </button>
+        </div>
+      `;
+
+      const optionButtons = document.querySelectorAll('.quiz-option');
+      const nextButton = document.getElementById('next-button');
+
+      optionButtons.forEach((button, index) => {
+        button.addEventListener('click', () => {
+          selectedAnswer = index;
+          optionButtons.forEach(btn => {
+            btn.classList.remove('selected');
+            btn.style.borderColor = config.secondary_button_color || defaultConfig.secondary_button_color;
+          });
+          button.classList.add('selected');
+          button.style.borderColor = config.primary_button_color || defaultConfig.primary_button_color;
+          nextButton.disabled = false;
+        });
+      });
+
+      nextButton.addEventListener('click', () => {
+        if (selectedAnswer === question.correct) {
+          score++;
+        }
+        
+        if (currentQuestion < shuffledQuestions.length - 1) {
+          currentQuestion++;
+          selectedAnswer = null;
+          stopTimer();
+          renderQuestion();
+        } else {
+          stopTimer();
+          quizState = 'results';
+          renderResults();
+        }
+      });
+      // Start/reset timer for this question
+      startTimer();
+    }
+
+    async function renderResults() {
+      stopTimer();
+      const baseSize = config.font_size || defaultConfig.font_size;
+      const container = document.getElementById('quiz-container');
+      const percentage = Math.round((score / shuffledQuestions.length) * 100);
+      
+      let emoji = '🎉';
+      let message = 'Excellent!';
+      if (percentage < 50) {
+        emoji = '📚';
+        message = 'Keep learning!';
+      } else if (percentage < 80) {
+        emoji = '👍';
+        message = 'Good job!';
+      }
+
+      if (currentUser) {
+        const completedAt = new Date().toISOString();
+        const payload = {
+          name: currentUser.name,
+          year: currentUser.year,
+          class: currentUser.class,
+          email: currentUser.email,
+          register_number: currentUser.registerNumber,
+          score: score,
+          total_questions: shuffledQuestions.length,
+          percentage: percentage,
+          completed_at: completedAt
+        };
+
+        // Try dataSdk first, then fallback to direct DB helper
+        let saved = null;
+        if (window.dataSdk && typeof window.dataSdk.create === 'function') {
+          try { saved = await window.dataSdk.create(payload); } catch (e) { saved = null; }
+        }
+
+        if (!saved || !saved.isOk) {
+          if (window.saveResult) {
+            const res = await window.saveResult(payload);
+            if (res.isOk) {
+              // append to local cache
+              allResults = allResults || [];
+              allResults.push(Object.assign({}, payload, { id: res.id }));
+            } else {
+              console.warn('saveResult failed', res.error);
+            }
+          } else {
+            // no persistence available; append locally so admin PDF can still include it
+            allResults = allResults || [];
+            allResults.push(Object.assign({}, payload));
+          }
+        } else {
+          // saved via dataSdk
+          allResults = allResults || [];
+          allResults.push(Object.assign({}, payload, { id: saved.id }));
+        }
+      }
+
+      const sortedResults = [...allResults].sort((a, b) => (b.percentage || 0) - (a.percentage || 0));
+      const currentUserRank = sortedResults.findIndex(r => r.email === currentUser.email && r.completed_at === (allResults.length ? allResults[allResults.length - 1].completed_at : '')) + 1;
+      
+      container.innerHTML = `
+        <div class="bounce-in max-w-3xl w-full rounded-2xl p-8 shadow-2xl text-center card-texture" style="background-color: ${config.card_color || defaultConfig.card_color};">
+          <div class="text-7xl mb-6 scale-in">${emoji}</div>
+          <h1 class="font-bold mb-2 fade-in" style="font-size: ${baseSize * 2}px; color: ${config.text_color || defaultConfig.text_color};">${config.results_title || defaultConfig.results_title}</h1>
+          <p class="mb-8 opacity-90 fade-in" style="font-size: ${baseSize * 1.1}px; color: ${config.text_color || defaultConfig.text_color};">${message}</p>
+          
+          <div class="mb-6 p-8 rounded-xl card-texture slide-in-left" style="background-color: ${config.background_color || defaultConfig.background_color};">
+            <div class="text-6xl font-bold mb-2" style="color: ${config.primary_button_color || defaultConfig.primary_button_color};">${percentage}%</div>
+            <p style="font-size: ${baseSize * 1.1}px; color: ${config.text_color || defaultConfig.text_color};">${config.results_message || defaultConfig.results_message} ${score} out of ${shuffledQuestions.length}</p>
+            ${currentUser ? `
+              <div class="mt-4 pt-4 border-t-2" style="border-color: ${config.secondary_button_color || defaultConfig.secondary_button_color}; opacity: 0.3;">
+                <p class="font-semibold mb-1" style="font-size: ${baseSize}px; color: ${config.text_color || defaultConfig.text_color};">${currentUser.name}</p>
+                <p class="opacity-70" style="font-size: ${baseSize * 0.85}px; color: ${config.text_color || defaultConfig.text_color};">Year ${currentUser.year} | Class ${currentUser.class}</p>
+                <p class="opacity-70" style="font-size: ${baseSize * 0.85}px; color: ${config.text_color || defaultConfig.text_color};">Reg: ${currentUser.registerNumber}</p>
+              </div>
+            ` : ''}
+          </div>
+          
+          <div class="grid grid-cols-2 gap-4 mb-8">
+            <div class="p-4 rounded-lg card-texture slide-in-left" style="background-color: ${config.background_color || defaultConfig.background_color}; animation-delay: 0.1s;">
+              <div class="text-3xl mb-2">✅</div>
+              <div class="font-bold" style="font-size: ${baseSize * 1.3}px; color: ${config.text_color || defaultConfig.text_color};">${score}</div>
+              <div style="font-size: ${baseSize * 0.9}px; color: ${config.text_color || defaultConfig.text_color}; opacity: 0.8;">Correct</div>
+            </div>
+            <div class="p-4 rounded-lg card-texture slide-in-right" style="background-color: ${config.background_color || defaultConfig.background_color}; animation-delay: 0.1s;">
+              <div class="text-3xl mb-2">❌</div>
+              <div class="font-bold" style="font-size: ${baseSize * 1.3}px; color: ${config.text_color || defaultConfig.text_color};">${shuffledQuestions.length - score}</div>
+              <div style="font-size: ${baseSize * 0.9}px; color: ${config.text_color || defaultConfig.text_color}; opacity: 0.8;">Incorrect</div>
+            </div>
+          </div>
+
+          <div class="mb-8 p-6 rounded-xl card-texture" style="background-color: ${config.background_color || defaultConfig.background_color};">
+            <h3 class="font-bold mb-4" style="font-size: ${baseSize * 1.2}px; color: ${config.text_color || defaultConfig.text_color};">🏆 Leaderboard</h3>
+            <div class="space-y-2 max-h-48 overflow-y-auto">
+              ${sortedResults.slice(0, 5).map((result, index) => `
+                <div class="flex items-center justify-between p-3 rounded-lg" style="background-color: ${config.card_color || defaultConfig.card_color};">
+                  <div class="flex items-center gap-3">
+                    <span class="text-xl">${index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : `#${index + 1}`}</span>
+                    <div class="text-left">
+                      <div class="font-semibold" style="font-size: ${baseSize * 0.9}px; color: ${config.text_color || defaultConfig.text_color};">${result.name}</div>
+                      <div class="opacity-60" style="font-size: ${baseSize * 0.75}px; color: ${config.text_color || defaultConfig.text_color};">Year ${result.year} ${result.class}</div>
+                    </div>
+                  </div>
+                  <div class="font-bold" style="font-size: ${baseSize}px; color: ${config.primary_button_color || defaultConfig.primary_button_color};">${result.percentage}%</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          
+          <button id="restart-button" class="btn-texture w-full px-8 py-4 rounded-xl font-semibold transition-all hover:scale-105" style="background-color: ${config.primary_button_color || defaultConfig.primary_button_color}; color: white; font-size: ${baseSize * 1.1}px;">
+            ${config.restart_button_text || defaultConfig.restart_button_text}
+          </button>
+        </div>
+      `;
+
+      document.getElementById('restart-button').addEventListener('click', () => {
+        quizState = 'welcome';
+        currentUser = null;
+        renderWelcome();
+      });
+
+      // PDF export removed for users; admin result sheet will show results in-place
+    }
+
+    function renderAdminLogin() {
+      const baseSize = config.font_size || defaultConfig.font_size;
+      const container = document.getElementById('quiz-container');
+      
+      container.innerHTML = `
+        <div class="slide-in-left max-w-md w-full rounded-2xl p-8 shadow-2xl card-texture" style="background-color: ${config.card_color || defaultConfig.card_color};">
+          <button id="back-button" class="mb-6 flex items-center gap-2 opacity-70 hover:opacity-100 transition-opacity fade-in" style="color: ${config.text_color || defaultConfig.text_color}; font-size: ${baseSize}px;">
+            ← Back
+          </button>
+          
+          <div class="text-center mb-8">
+            <div class="text-5xl mb-4 bounce-in">🔐</div>
+            <h2 class="font-bold scale-in" style="font-size: ${baseSize * 1.8}px; color: ${config.text_color || defaultConfig.text_color};">Admin Login</h2>
+          </div>
+
+          <form id="admin-login-form" class="space-y-5">
+            <div>
+              <label for="admin_username" class="block mb-2 font-medium" style="font-size: ${baseSize}px; color: ${config.text_color || defaultConfig.text_color};">Username</label>
+              <input type="text" id="admin_username" required 
+                     class="w-full px-4 py-3 rounded-lg border-2 focus:outline-none transition-all"
+                     placeholder="Enter admin username"
+                     style="background-color: ${config.background_color || defaultConfig.background_color}; 
+                            border-color: ${config.secondary_button_color || defaultConfig.secondary_button_color}; 
+                            color: ${config.text_color || defaultConfig.text_color};
+                            font-size: ${baseSize}px;">
+            </div>
+
+            <div>
+              <label for="admin_password" class="block mb-2 font-medium" style="font-size: ${baseSize}px; color: ${config.text_color || defaultConfig.text_color};">Password</label>
+              <input type="password" id="admin_password" required 
+                     class="w-full px-4 py-3 rounded-lg border-2 focus:outline-none transition-all"
+                     placeholder="Enter admin password"
+                     style="background-color: ${config.background_color || defaultConfig.background_color}; 
+                            border-color: ${config.secondary_button_color || defaultConfig.secondary_button_color}; 
+                            color: ${config.text_color || defaultConfig.text_color};
+                            font-size: ${baseSize}px;">
+            </div>
+
+            <div id="login-error" class="hidden p-3 rounded-lg" style="background-color: rgba(239, 68, 68, 0.1); border: 2px solid #ef4444;">
+              <p style="font-size: ${baseSize * 0.9}px; color: #ef4444;">Invalid username or password</p>
+            </div>
+
+            <button type="submit" class="btn-texture w-full px-6 py-4 rounded-xl font-semibold transition-all hover:scale-105" style="background-color: ${config.primary_button_color || defaultConfig.primary_button_color}; color: white; font-size: ${baseSize * 1.1}px;">
+              Login →
+            </button>
+          </form>
+        </div>
+      `;
+
+      document.getElementById('back-button').addEventListener('click', () => {
+        quizState = 'welcome';
+        renderWelcome();
+      });
+
+      document.getElementById('admin-login-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const username = document.getElementById('admin_username').value;
+        const password = document.getElementById('admin_password').value;
+        
+        // Simple admin credentials - in production, this should be more secure
+        if (username === 'admin' && password === 'admin123') {
+          quizState = 'adminDashboard';
+          renderAdminDashboard();
+        } else {
+          document.getElementById('login-error').classList.remove('hidden');
+        }
+      });
+    }
+
+    function renderAdminDashboard() {
+      const baseSize = config.font_size || defaultConfig.font_size;
+      const container = document.getElementById('quiz-container');
+      
+      container.innerHTML = `
+        <div class="bounce-in max-w-4xl w-full rounded-2xl p-8 shadow-2xl card-texture" style="background-color: ${config.card_color || defaultConfig.card_color};">
+          <div class="flex justify-between items-center mb-8">
+            <div>
+              <div class="text-5xl mb-2">👨&zwj;💼</div>
+              <h2 class="font-bold" style="font-size: ${baseSize * 2}px; color: ${config.text_color || defaultConfig.text_color};">Admin Dashboard</h2>
+              <p class="opacity-70" style="font-size: ${baseSize}px; color: ${config.text_color || defaultConfig.text_color};">Manage quiz and view results</p>
+            </div>
+            <button id="logout-button" class="px-6 py-3 rounded-lg transition-all hover:scale-105" style="background-color: ${config.secondary_button_color || defaultConfig.secondary_button_color}; color: white; font-size: ${baseSize * 0.9}px;">
+              Logout
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <button id="add-question-btn" class="btn-texture p-8 rounded-xl text-left transition-all hover:scale-105 hover:shadow-xl slide-in-left" style="background-color: ${config.background_color || defaultConfig.background_color};">
+              <div class="text-5xl mb-4">➕</div>
+              <h3 class="font-bold mb-2" style="font-size: ${baseSize * 1.3}px; color: ${config.text_color || defaultConfig.text_color};">Add Question</h3>
+              <p class="opacity-70" style="font-size: ${baseSize * 0.9}px; color: ${config.text_color || defaultConfig.text_color};">Create new quiz questions</p>
+            </button>
+
+            <button id="modify-question-btn" class="btn-texture p-8 rounded-xl text-left transition-all hover:scale-105 hover:shadow-xl slide-in-right" style="background-color: ${config.background_color || defaultConfig.background_color}; animation-delay: 0.1s;">
+              <div class="text-5xl mb-4">✏️</div>
+              <h3 class="font-bold mb-2" style="font-size: ${baseSize * 1.3}px; color: ${config.text_color || defaultConfig.text_color};">Modify Questions</h3>
+              <p class="opacity-70" style="font-size: ${baseSize * 0.9}px; color: ${config.text_color || defaultConfig.text_color};">Edit existing questions</p>
+            </button>
+
+            <button id="delete-question-btn" class="btn-texture p-8 rounded-xl text-left transition-all hover:scale-105 hover:shadow-xl slide-in-left" style="background-color: ${config.background_color || defaultConfig.background_color}; animation-delay: 0.2s;">
+              <div class="text-5xl mb-4">🗑️</div>
+              <h3 class="font-bold mb-2" style="font-size: ${baseSize * 1.3}px; color: ${config.text_color || defaultConfig.text_color};">Delete Questions</h3>
+              <p class="opacity-70" style="font-size: ${baseSize * 0.9}px; color: ${config.text_color || defaultConfig.text_color};">Remove questions from quiz</p>
+            </button>
+
+            <button id="results-sheet-btn" class="btn-texture p-8 rounded-xl text-left transition-all hover:scale-105 hover:shadow-xl slide-in-right" style="background-color: ${config.background_color || defaultConfig.background_color}; animation-delay: 0.3s;">
+              <div class="text-5xl mb-4">📊</div>
+              <h3 class="font-bold mb-2" style="font-size: ${baseSize * 1.3}px; color: ${config.text_color || defaultConfig.text_color};">Result Sheet</h3>
+              <p class="opacity-70" style="font-size: ${baseSize * 0.9}px; color: ${config.text_color || defaultConfig.text_color};">Download results as PDF</p>
+            </button>
+
+            <button id="registered-users-btn" class="btn-texture p-8 rounded-xl text-left transition-all hover:scale-105 hover:shadow-xl md:col-span-2 slide-in-left" style="background-color: ${config.background_color || defaultConfig.background_color}; animation-delay: 0.4s;">
+              <div class="text-5xl mb-4">👥</div>
+              <h3 class="font-bold mb-2" style="font-size: ${baseSize * 1.3}px; color: ${config.text_color || defaultConfig.text_color};">Registered People Details</h3>
+              <p class="opacity-70" style="font-size: ${baseSize * 0.9}px; color: ${config.text_color || defaultConfig.text_color};">View all registered users and their details</p>
+            </button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('logout-button').addEventListener('click', () => {
+        quizState = 'welcome';
+        renderWelcome();
+      });
+
+      document.getElementById('add-question-btn').addEventListener('click', () => {
+        quizState = 'addQuestion';
+        renderAddQuestion();
+      });
+
+      document.getElementById('modify-question-btn').addEventListener('click', () => {
+        quizState = 'modifyQuestion';
+        renderModifyQuestion();
+      });
+
+      document.getElementById('delete-question-btn').addEventListener('click', () => {
+        quizState = 'deleteQuestion';
+        renderDeleteQuestion();
+      });
+
+      document.getElementById('results-sheet-btn').addEventListener('click', () => {
+        generateResultsPDF();
+      });
+
+      document.getElementById('registered-users-btn').addEventListener('click', () => {
+        quizState = 'registeredUsers';
+        renderRegisteredUsers();
+      });
+    }
+
+    function renderAddQuestion() {
+      const baseSize = config.font_size || defaultConfig.font_size;
+      const container = document.getElementById('quiz-container');
+      
+      container.innerHTML = `
+        <div class="slide-in-left max-w-3xl w-full rounded-2xl p-8 shadow-2xl card-texture" style="background-color: ${config.card_color || defaultConfig.card_color};">
+          <button id="back-button" class="mb-6 flex items-center gap-2 opacity-70 hover:opacity-100 transition-opacity" style="color: ${config.text_color || defaultConfig.text_color}; font-size: ${baseSize}px;">
+            ← Back to Dashboard
+          </button>
+          
+          <div class="text-center mb-8">
+            <div class="text-5xl mb-4">➕</div>
+            <h2 class="font-bold" style="font-size: ${baseSize * 1.8}px; color: ${config.text_color || defaultConfig.text_color};">Add New Question</h2>
+          </div>
+
+          <form id="add-question-form" class="space-y-5">
+            <div>
+              <label for="question_text" class="block mb-2 font-medium" style="font-size: ${baseSize}px; color: ${config.text_color || defaultConfig.text_color};">Question</label>
+              <textarea id="question_text" required rows="3"
+                     class="w-full px-4 py-3 rounded-lg border-2 focus:outline-none transition-all"
+                     placeholder="Enter your question"
+                     style="background-color: ${config.background_color || defaultConfig.background_color}; 
+                            border-color: ${config.secondary_button_color || defaultConfig.secondary_button_color}; 
+                            color: ${config.text_color || defaultConfig.text_color};
+                            font-size: ${baseSize}px;"></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label for="option_a" class="block mb-2 font-medium" style="font-size: ${baseSize}px; color: ${config.text_color || defaultConfig.text_color};">Option A</label>
+                <input type="text" id="option_a" required 
+                       class="w-full px-4 py-3 rounded-lg border-2 focus:outline-none transition-all"
+                       placeholder="Option A"
+                       style="background-color: ${config.background_color || defaultConfig.background_color}; 
+                              border-color: ${config.secondary_button_color || defaultConfig.secondary_button_color}; 
+                              color: ${config.text_color || defaultConfig.text_color};
+                              font-size: ${baseSize}px;">
+              </div>
+              <div>
+                <label for="option_b" class="block mb-2 font-medium" style="font-size: ${baseSize}px; color: ${config.text_color || defaultConfig.text_color};">Option B</label>
+                <input type="text" id="option_b" required 
+                       class="w-full px-4 py-3 rounded-lg border-2 focus:outline-none transition-all"
+                       placeholder="Option B"
+                       style="background-color: ${config.background_color || defaultConfig.background_color}; 
+                              border-color: ${config.secondary_button_color || defaultConfig.secondary_button_color}; 
+                              color: ${config.text_color || defaultConfig.text_color};
+                              font-size: ${baseSize}px;">
+              </div>
+              <div>
+                <label for="option_c" class="block mb-2 font-medium" style="font-size: ${baseSize}px; color: ${config.text_color || defaultConfig.text_color};">Option C</label>
+                <input type="text" id="option_c" required 
+                       class="w-full px-4 py-3 rounded-lg border-2 focus:outline-none transition-all"
+                       placeholder="Option C"
+                       style="background-color: ${config.background_color || defaultConfig.background_color}; 
+                              border-color: ${config.secondary_button_color || defaultConfig.secondary_button_color}; 
+                              color: ${config.text_color || defaultConfig.text_color};
+                              font-size: ${baseSize}px;">
+              </div>
+              <div>
+                <label for="option_d" class="block mb-2 font-medium" style="font-size: ${baseSize}px; color: ${config.text_color || defaultConfig.text_color};">Option D</label>
+                <input type="text" id="option_d" required 
+                       class="w-full px-4 py-3 rounded-lg border-2 focus:outline-none transition-all"
+                       placeholder="Option D"
+                       style="background-color: ${config.background_color || defaultConfig.background_color}; 
+                              border-color: ${config.secondary_button_color || defaultConfig.secondary_button_color}; 
+                              color: ${config.text_color || defaultConfig.text_color};
+                              font-size: ${baseSize}px;">
+              </div>
+            </div>
+
+            <div>
+              <label for="correct_answer" class="block mb-2 font-medium" style="font-size: ${baseSize}px; color: ${config.text_color || defaultConfig.text_color};">Correct Answer</label>
+              <select id="correct_answer" required 
+                     class="w-full px-4 py-3 rounded-lg border-2 focus:outline-none transition-all"
+                     style="background-color: ${config.background_color || defaultConfig.background_color}; 
+                            border-color: ${config.secondary_button_color || defaultConfig.secondary_button_color}; 
+                            color: ${config.text_color || defaultConfig.text_color};
+                            font-size: ${baseSize}px;">
+                <option value="">Select correct answer</option>
+                <option value="0">Option A</option>
+                <option value="1">Option B</option>
+                <option value="2">Option C</option>
+                <option value="3">Option D</option>
+              </select>
+            </div>
+
+            <div id="add-success" class="hidden p-3 rounded-lg" style="background-color: rgba(34, 197, 94, 0.1); border: 2px solid #22c55e;">
+              <p style="font-size: ${baseSize * 0.9}px; color: #22c55e;">✓ Question added successfully!</p>
+            </div>
+
+            <button type="submit" class="btn-texture w-full px-6 py-4 rounded-xl font-semibold transition-all hover:scale-105" style="background-color: ${config.primary_button_color || defaultConfig.primary_button_color}; color: white; font-size: ${baseSize * 1.1}px;">
+              Add Question
+            </button>
+          </form>
+        </div>
+      `;
+
+      document.getElementById('back-button').addEventListener('click', () => {
+        quizState = 'adminDashboard';
+        renderAdminDashboard();
+      });
+
+      document.getElementById('add-question-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const newQuestion = {
+          question: document.getElementById('question_text').value,
+          options: [
+            document.getElementById('option_a').value,
+            document.getElementById('option_b').value,
+            document.getElementById('option_c').value,
+            document.getElementById('option_d').value
+          ],
+          correct: parseInt(document.getElementById('correct_answer').value)
+        };
+        
+        quizData.push(newQuestion);
+        document.getElementById('add-success').classList.remove('hidden');
+        document.getElementById('add-question-form').reset();
+        
+        setTimeout(() => {
+          document.getElementById('add-success').classList.add('hidden');
+        }, 3000);
+      });
+    }
+
+    function renderModifyQuestion() {
+      const baseSize = config.font_size || defaultConfig.font_size;
+      const container = document.getElementById('quiz-container');
+      
+      container.innerHTML = `
+        <div class="slide-in-right max-w-4xl w-full rounded-2xl p-8 shadow-2xl card-texture" style="background-color: ${config.card_color || defaultConfig.card_color};">
+          <button id="back-button" class="mb-6 flex items-center gap-2 opacity-70 hover:opacity-100 transition-opacity" style="color: ${config.text_color || defaultConfig.text_color}; font-size: ${baseSize}px;">
+            ← Back to Dashboard
+          </button>
+          
+          <div class="text-center mb-8">
+            <div class="text-5xl mb-4">✏️</div>
+            <h2 class="font-bold" style="font-size: ${baseSize * 1.8}px; color: ${config.text_color || defaultConfig.text_color};">Modify Questions</h2>
+          </div>
+
+          <div id="questions-list" class="space-y-4 max-h-96 overflow-y-auto">
+            ${quizData.map((q, index) => `
+              <div class="p-5 rounded-xl border-2 card-texture" style="background-color: ${config.background_color || defaultConfig.background_color}; border-color: ${config.secondary_button_color || defaultConfig.secondary_button_color}; border-opacity: 0.3;">
+                <div class="flex justify-between items-start">
+                  <div class="flex-1">
+                    <p class="font-semibold mb-3" style="font-size: ${baseSize}px; color: ${config.text_color || defaultConfig.text_color};">Q${index + 1}: ${q.question}</p>
+                    <div class="grid grid-cols-2 gap-2 mb-2">
+                      ${q.options.map((opt, i) => `
+                        <p style="font-size: ${baseSize * 0.85}px; color: ${config.text_color || defaultConfig.text_color}; opacity: 0.7;">${String.fromCharCode(65 + i)}: ${opt} ${i === q.correct ? '✓' : ''}</p>
+                      `).join('')}
+                    </div>
+                  </div>
+                  <button class="edit-question-btn px-4 py-2 rounded-lg transition-all hover:scale-105" data-index="${index}" style="background-color: ${config.primary_button_color || defaultConfig.primary_button_color}; color: white; font-size: ${baseSize * 0.9}px;">
+                    Edit
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('back-button').addEventListener('click', () => {
+        quizState = 'adminDashboard';
+        renderAdminDashboard();
+      });
+
+      document.querySelectorAll('.edit-question-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const index = parseInt(e.target.dataset.index);
+          renderEditQuestionForm(index);
+        });
+      });
+    }
+
+    function renderEditQuestionForm(questionIndex) {
+      const baseSize = config.font_size || defaultConfig.font_size;
+      const container = document.getElementById('quiz-container');
+      const question = quizData[questionIndex];
+      
+      container.innerHTML = `
+        <div class="fade-in max-w-3xl w-full rounded-2xl p-8 shadow-2xl card-texture" style="background-color: ${config.card_color || defaultConfig.card_color};">
+          <button id="back-button" class="mb-6 flex items-center gap-2 opacity-70 hover:opacity-100 transition-opacity" style="color: ${config.text_color || defaultConfig.text_color}; font-size: ${baseSize}px;">
+            ← Back
+          </button>
+          
+          <div class="text-center mb-8">
+            <div class="text-5xl mb-4">✏️</div>
+            <h2 class="font-bold" style="font-size: ${baseSize * 1.8}px; color: ${config.text_color || defaultConfig.text_color};">Edit Question ${questionIndex + 1}</h2>
+          </div>
+
+          <form id="edit-question-form" class="space-y-5">
+            <div>
+              <label for="question_text" class="block mb-2 font-medium" style="font-size: ${baseSize}px; color: ${config.text_color || defaultConfig.text_color};">Question</label>
+              <textarea id="question_text" required rows="3"
+                     class="w-full px-4 py-3 rounded-lg border-2 focus:outline-none transition-all"
+                     style="background-color: ${config.background_color || defaultConfig.background_color}; 
+                            border-color: ${config.secondary_button_color || defaultConfig.secondary_button_color}; 
+                            color: ${config.text_color || defaultConfig.text_color};
+                            font-size: ${baseSize}px;">${question.question}</textarea>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${question.options.map((opt, i) => `
+                <div>
+                  <label for="option_${String.fromCharCode(97 + i)}" class="block mb-2 font-medium" style="font-size: ${baseSize}px; color: ${config.text_color || defaultConfig.text_color};">Option ${String.fromCharCode(65 + i)}</label>
+                  <input type="text" id="option_${String.fromCharCode(97 + i)}" required value="${opt}"
+                         class="w-full px-4 py-3 rounded-lg border-2 focus:outline-none transition-all"
+                         style="background-color: ${config.background_color || defaultConfig.background_color}; 
+                                border-color: ${config.secondary_button_color || defaultConfig.secondary_button_color}; 
+                                color: ${config.text_color || defaultConfig.text_color};
+                                font-size: ${baseSize}px;">
+                </div>
+              `).join('')}
+            </div>
+
+            <div>
+              <label for="correct_answer" class="block mb-2 font-medium" style="font-size: ${baseSize}px; color: ${config.text_color || defaultConfig.text_color};">Correct Answer</label>
+              <select id="correct_answer" required 
+                     class="w-full px-4 py-3 rounded-lg border-2 focus:outline-none transition-all"
+                     style="background-color: ${config.background_color || defaultConfig.background_color}; 
+                            border-color: ${config.secondary_button_color || defaultConfig.secondary_button_color}; 
+                            color: ${config.text_color || defaultConfig.text_color};
+                            font-size: ${baseSize}px;">
+                <option value="0" ${question.correct === 0 ? 'selected' : ''}>Option A</option>
+                <option value="1" ${question.correct === 1 ? 'selected' : ''}>Option B</option>
+                <option value="2" ${question.correct === 2 ? 'selected' : ''}>Option C</option>
+                <option value="3" ${question.correct === 3 ? 'selected' : ''}>Option D</option>
+              </select>
+            </div>
+
+            <button type="submit" class="btn-texture w-full px-6 py-4 rounded-xl font-semibold transition-all hover:scale-105" style="background-color: ${config.primary_button_color || defaultConfig.primary_button_color}; color: white; font-size: ${baseSize * 1.1}px;">
+              Save Changes
+            </button>
+          </form>
+        </div>
+      `;
+
+      document.getElementById('back-button').addEventListener('click', () => {
+        quizState = 'modifyQuestion';
+        renderModifyQuestion();
+      });
+
+      document.getElementById('edit-question-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        quizData[questionIndex] = {
+          question: document.getElementById('question_text').value,
+          options: [
+            document.getElementById('option_a').value,
+            document.getElementById('option_b').value,
+            document.getElementById('option_c').value,
+            document.getElementById('option_d').value
+          ],
+          correct: parseInt(document.getElementById('correct_answer').value)
+        };
+        
+        quizState = 'modifyQuestion';
+        renderModifyQuestion();
+      });
+    }
+
+    function renderDeleteQuestion() {
+      const baseSize = config.font_size || defaultConfig.font_size;
+      const container = document.getElementById('quiz-container');
+      
+      container.innerHTML = `
+        <div class="slide-in-left max-w-4xl w-full rounded-2xl p-8 shadow-2xl card-texture" style="background-color: ${config.card_color || defaultConfig.card_color};">
+          <button id="back-button" class="mb-6 flex items-center gap-2 opacity-70 hover:opacity-100 transition-opacity" style="color: ${config.text_color || defaultConfig.text_color}; font-size: ${baseSize}px;">
+            ← Back to Dashboard
+          </button>
+          
+          <div class="text-center mb-8">
+            <div class="text-5xl mb-4">🗑️</div>
+            <h2 class="font-bold" style="font-size: ${baseSize * 1.8}px; color: ${config.text_color || defaultConfig.text_color};">Delete Questions</h2>
+            <p class="opacity-70 mt-2" style="font-size: ${baseSize * 0.9}px; color: ${config.text_color || defaultConfig.text_color};">Click the delete button to remove a question</p>
+          </div>
+
+          <div id="questions-list" class="space-y-4 max-h-96 overflow-y-auto">
+            ${quizData.map((q, index) => `
+              <div class="p-5 rounded-xl border-2 card-texture delete-item-${index}" style="background-color: ${config.background_color || defaultConfig.background_color}; border-color: ${config.secondary_button_color || defaultConfig.secondary_button_color}; border-opacity: 0.3;">
+                <div class="flex justify-between items-start">
+                  <div class="flex-1">
+                    <p class="font-semibold mb-3" style="font-size: ${baseSize}px; color: ${config.text_color || defaultConfig.text_color};">Q${index + 1}: ${q.question}</p>
+                    <div class="grid grid-cols-2 gap-2">
+                      ${q.options.map((opt, i) => `
+                        <p style="font-size: ${baseSize * 0.85}px; color: ${config.text_color || defaultConfig.text_color}; opacity: 0.7;">${String.fromCharCode(65 + i)}: ${opt}</p>
+                      `).join('')}
+                    </div>
+                  </div>
+                  <button class="delete-question-btn px-4 py-2 rounded-lg transition-all hover:scale-105" data-index="${index}" style="background-color: #ef4444; color: white; font-size: ${baseSize * 0.9}px;">
+                    Delete
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('back-button').addEventListener('click', () => {
+        quizState = 'adminDashboard';
+        renderAdminDashboard();
+      });
+
+      document.querySelectorAll('.delete-question-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const index = parseInt(e.target.dataset.index);
+          const itemElement = document.querySelector(`.delete-item-${index}`);
+          
+          // Show confirmation by changing button
+          e.target.textContent = 'Confirm?';
+          e.target.style.backgroundColor = '#dc2626';
+          
+          const confirmDelete = () => {
+            quizData.splice(index, 1);
+            renderDeleteQuestion();
+          };
+          
+          e.target.onclick = confirmDelete;
+          
+          setTimeout(() => {
+            if (quizData[index]) {
+              renderDeleteQuestion();
+            }
+          }, 3000);
+        });
+      });
+    }
+
+    function downloadResultsPDF() {
+      // retained for backward compatibility (no-op)
+    }
+
+    function renderResultSheet() {
+      const container = document.getElementById('quiz-container');
+      const sortedResults = [...allResults].sort((a, b) => b.percentage - a.percentage);
+
+      container.innerHTML = `
+        <div class="fade-in max-w-5xl w-full rounded-2xl p-8 shadow-2xl card-texture" style="background-color: ${config.card_color || defaultConfig.card_color};">
+          <button id="back-button" class="mb-6 flex items-center gap-2 opacity-70 hover:opacity-100 transition-opacity" style="color: ${config.text_color || defaultConfig.text_color}; font-size: 16px;">
+            ← Back to Dashboard
+          </button>
+          <div class="text-center mb-6">
+            <h2 class="font-bold" style="font-size: 20px; color: ${config.text_color || defaultConfig.text_color};">Result Sheet</h2>
+            <p class="opacity-70">Total Attempts: ${allResults.length}</p>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table style="width:100%; border-collapse:collapse;">
+              <thead>
+                <tr style="text-align:left; border-bottom:2px solid rgba(255,255,255,0.06);">
+                  <th style="padding:8px">#</th>
+                  <th style="padding:8px">Name</th>
+                  <th style="padding:8px">Email</th>
+                  <th style="padding:8px">Year</th>
+                  <th style="padding:8px">Class</th>
+                  <th style="padding:8px">Register No</th>
+                  <th style="padding:8px">Score</th>
+                  <th style="padding:8px">%</th>
+                  <th style="padding:8px">Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${sortedResults.map((r, i) => `
+                  <tr style="border-bottom:1px solid rgba(255,255,255,0.03);">
+                    <td style="padding:8px">${i + 1}</td>
+                    <td style="padding:8px">${r.name || r.username || ''}</td>
+                    <td style="padding:8px">${r.email || ''}</td>
+                    <td style="padding:8px">${r.year || ''}</td>
+                    <td style="padding:8px">${r.class || ''}</td>
+                    <td style="padding:8px">${r.register_number || r.registerNumber || ''}</td>
+                    <td style="padding:8px">${r.score || ''}/${r.total_questions || r.total || ''}</td>
+                    <td style="padding:8px">${r.percentage || ''}%</td>
+                    <td style="padding:8px">${r.completed_at ? new Date(r.completed_at).toLocaleString() : ''}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('back-button').addEventListener('click', () => {
+        renderAdminDashboard();
+      });
+    }
+
+    // Admin: generate a PDF containing the full result sheet
+    async function generateResultsPDF() {
+      // refresh results from DB if helper available
+      if (window.getResults) {
+        const res = await window.getResults();
+        if (res.isOk && Array.isArray(res.data)) {
+          allResults = res.data;
+        }
+      }
+      const sortedResults = [...(allResults || [])].sort((a, b) => (b.percentage || 0) - (a.percentage || 0));
+      // Deduplicate results by `id` or by `email|completed_at` to avoid duplicates
+      const seen = new Set();
+      const uniqueResults = [];
+      for (const r of sortedResults) {
+        const key = r.id || `${r.email || ''}|${r.completed_at || r.createdAt || ''}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        uniqueResults.push(r);
+      }
+      const finalResults = uniqueResults;
+      // load jsPDF
+      const loadJsPdf = () => new Promise((resolve, reject) => {
+        if (window.jspdf) return resolve(window.jspdf);
+        const s = document.createElement('script');
+        s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+        s.onload = () => resolve(window.jspdf);
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
+
+      try {
+        await loadJsPdf();
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+        let y = 20;
+        const lineHeight = 7;
+
+        doc.setFontSize(18);
+        doc.text('Quiz Results Report', 14, y);
+        y += lineHeight * 1.5;
+
+        doc.setFontSize(11);
+        doc.text(`Generated: ${new Date().toLocaleString()}`, 14, y);
+        y += lineHeight * 1.2;
+        doc.text(`Total Attempts: ${allResults.length}`, 14, y);
+        y += lineHeight * 1.6;
+
+        // table header
+        doc.setFontSize(10);
+        doc.text('No.', 14, y);
+        doc.text('Name', 24, y);
+        doc.text('Email', 70, y);
+        doc.text('Year', 120, y);
+        doc.text('Class', 137, y);
+        doc.text('Reg No', 150, y);
+        doc.text('Score', 176, y);
+        doc.text('%', 190, y);
+        y += lineHeight;
+        doc.setLineWidth(0.2);
+        doc.line(14, y - 4, 196, y - 4);
+
+        // Participants summary removed per request: only detailed results will be printed
+
+        for (let i = 0; i < sortedResults.length; i++) {
+          const r = sortedResults[i];
+          if (y > 275) {
+            doc.addPage();
+            y = 20;
+          }
+          doc.text(String(i + 1), 14, y);
+          doc.text((r.name || r.username || '').slice(0, 30), 24, y);
+          doc.text((r.email || '').slice(0, 35), 70, y);
+          doc.text(String(r.year || ''), 120, y);
+          doc.text(String(r.class || ''), 137, y);
+          doc.text(String(r.register_number || r.registerNumber || ''), 150, y);
+          doc.text(`${r.score || ''}/${r.total_questions || r.total || ''}`, 176, y);
+          doc.text(String(r.percentage || ''), 190, y);
+          y += lineHeight;
+        }
+
+        const filename = `quiz-results-${new Date().toISOString().split('T')[0]}.pdf`;
+        doc.save(filename);
+      } catch (err) {
+        console.error('generateResultsPDF error', err);
+        alert('Failed to generate PDF. Check console for details.');
+      }
+    }
+
+    async function renderRegisteredUsers() {
+      const baseSize = config.font_size || defaultConfig.font_size;
+      const container = document.getElementById('quiz-container');
+
+      let uniqueUsers = [];
+      if (window.getRegisteredPeople) {
+        const res = await window.getRegisteredPeople();
+        if (res.isOk && Array.isArray(res.data)) {
+          const usersList = res.data.map(u => ({ ...u, register_number: u.registerNumber || u.register_number }));
+          uniqueUsers = [...new Map(usersList.map(item => [item.email, item])).values()];
+        }
+      }
+
+      if (!uniqueUsers || uniqueUsers.length === 0) {
+        uniqueUsers = [...new Map(allResults.map(item => [item.email, item])).values()];
+      }
+
+      container.innerHTML = `
+        <div class="fade-in max-w-5xl w-full rounded-2xl p-8 shadow-2xl card-texture" style="background-color: ${config.card_color || defaultConfig.card_color};">
+          <div class="mb-6">
+            <button id="back-button" class="flex items-center gap-2 opacity-70 hover:opacity-100 transition-opacity" style="color: ${config.text_color || defaultConfig.text_color}; font-size: ${baseSize}px;">
+              ← Back to Dashboard
+            </button>
+          </div>
+          
+          <div class="text-center mb-8">
+            <div class="text-5xl mb-4">👥</div>
+            <h2 class="font-bold" style="font-size: ${baseSize * 1.8}px; color: ${config.text_color || defaultConfig.text_color};">Registered Users</h2>
+            <p class="opacity-70 mt-2" style="font-size: ${baseSize}px; color: ${config.text_color || defaultConfig.text_color};">Total Users: ${uniqueUsers.length}</p>
+          </div>
+
+            <div class="space-y-4 max-h-96 overflow-y-auto">
+              ${uniqueUsers.length === 0 ? `
+              <div class="text-center py-12 opacity-50">
+                <div class="text-5xl mb-3">📭</div>
+                <p style="font-size: ${baseSize}px; color: ${config.text_color || defaultConfig.text_color};">No registered users yet</p>
+              </div>
+            ` : uniqueUsers.map((user, index) => {
+              const userAttempts = allResults.filter(r => r.email === user.email);
+              const bestScore = userAttempts.length > 0 ? Math.max(...userAttempts.map(a => a.percentage || 0)) : 0;
+              
+              return `
+                <div class="p-6 rounded-xl border-2 card-texture" style="background-color: ${config.background_color || defaultConfig.background_color}; border-color: ${config.secondary_button_color || defaultConfig.secondary_button_color}; border-opacity: 0.3;">
+                  <div class="flex justify-between items-start">
+                    <div class="flex-1">
+                      <div class="flex items-center gap-3 mb-3">
+                        <div class="text-3xl">👤</div>
+                        <div>
+                          <h3 class="font-bold" style="font-size: ${baseSize * 1.1}px; color: ${config.text_color || defaultConfig.text_color};">${user.name}</h3>
+                          <p class="opacity-70" style="font-size: ${baseSize * 0.85}px; color: ${config.text_color || defaultConfig.text_color};">Year ${user.year} | Class ${user.class}</p>
+                        </div>
+                      </div>
+                      <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        <p style="font-size: ${baseSize * 0.9}px; color: ${config.text_color || defaultConfig.text_color}; opacity: 0.8;">📧 ${user.email}</p>
+                        <p style="font-size: ${baseSize * 0.9}px; color: ${config.text_color || defaultConfig.text_color}; opacity: 0.8;">📝 Reg: ${user.register_number || user.registerNumber || ''}</p>
+                        <p style="font-size: ${baseSize * 0.9}px; color: ${config.text_color || defaultConfig.text_color}; opacity: 0.8;">📊 Attempts: ${userAttempts.length}</p>
+                        <p style="font-size: ${baseSize * 0.9}px; color: ${config.text_color || defaultConfig.text_color}; opacity: 0.8;">🏆 Best: ${bestScore}%</p>
+                      </div>
+                    </div>
+                    <div class="ml-4">
+                      <button class="delete-user-btn px-3 py-2 rounded-lg" data-id="${user.id || ''}" style="background-color:#ef4444; color:white;">Delete</button>
+                    </div>
+                  </div>
+                </div>
+              `;
+
+            
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      
+
+      document.getElementById('back-button').addEventListener('click', () => {
+        quizState = 'adminDashboard';
+        renderAdminDashboard();
+      });
+      // Attach delete buttons for individual users
+      document.querySelectorAll('.delete-user-btn').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          const id = e.currentTarget.dataset.id;
+          if (!id) {
+            // fallback: delete by email
+            const email = e.currentTarget.closest('div').querySelector('p')?.textContent?.replace('📧 ', '') || '';
+            if (!email) return alert('Unable to determine user id or email');
+            if (!confirm(`Delete all registration records for ${email}?`)) return;
+            e.currentTarget.disabled = true;
+            e.currentTarget.textContent = 'Deleting...';
+            if (window.deleteRegisteredByEmail) {
+              const res = await window.deleteRegisteredByEmail(email);
+              if (res.isOk) {
+                alert(`Deleted ${res.deleted} records for ${email}`);
+                renderRegisteredUsers();
+              } else {
+                alert('Delete failed: ' + (res.error || 'unknown'));
+              }
+            }
+            e.currentTarget.disabled = false;
+            e.currentTarget.textContent = 'Delete';
+            return;
+          }
+
+          if (!confirm('Delete this registered person?')) return;
+          e.currentTarget.disabled = true;
+          e.currentTarget.textContent = 'Deleting...';
+          if (window.deleteRegisteredPerson) {
+            const res = await window.deleteRegisteredPerson(id);
+            if (res.isOk) {
+              // re-render list
+              renderRegisteredUsers();
+            } else {
+              alert('Delete failed: ' + (res.error || 'unknown'));
+            }
+          } else {
+            alert('Delete helper not available');
+          }
+          e.currentTarget.disabled = false;
+          e.currentTarget.textContent = 'Delete';
+        });
+      });
+    }
+
+    function renderAdmin() {
+      const baseSize = config.font_size || defaultConfig.font_size;
+      const container = document.getElementById('quiz-container');
+      
+      const sortedResults = [...allResults].sort((a, b) => b.percentage - a.percentage);
+      const averageScore = allResults.length > 0 
+        ? Math.round(allResults.reduce((sum, r) => sum + r.percentage, 0) / allResults.length)
+        : 0;
+      
+      container.innerHTML = `
+        <div class="fade-in max-w-4xl w-full rounded-2xl p-8 shadow-2xl card-texture" style="background-color: ${config.card_color || defaultConfig.card_color};">
+          <button id="back-button" class="mb-6 flex items-center gap-2 opacity-70 hover:opacity-100 transition-opacity" style="color: ${config.text_color || defaultConfig.text_color}; font-size: ${baseSize}px;">
+            ← Back
+          </button>
+          
+          <div class="text-center mb-8">
+            <div class="text-6xl mb-4">📊</div>
+            <h2 class="font-bold mb-2" style="font-size: ${baseSize * 2}px; color: ${config.text_color || defaultConfig.text_color};">Admin Dashboard</h2>
+            <p class="opacity-70" style="font-size: ${baseSize}px; color: ${config.text_color || defaultConfig.text_color};">Quiz Results Overview</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+            <div class="p-6 rounded-xl text-center card-texture" style="background-color: ${config.background_color || defaultConfig.background_color};">
+              <div class="text-4xl mb-2">👥</div>
+              <div class="font-bold mb-1" style="font-size: ${baseSize * 1.5}px; color: ${config.text_color || defaultConfig.text_color};">${allResults.length}</div>
+              <div style="font-size: ${baseSize * 0.9}px; color: ${config.text_color || defaultConfig.text_color}; opacity: 0.7;">Total Attempts</div>
+            </div>
+            <div class="p-6 rounded-xl text-center card-texture" style="background-color: ${config.background_color || defaultConfig.background_color};">
+              <div class="text-4xl mb-2">📈</div>
+              <div class="font-bold mb-1" style="font-size: ${baseSize * 1.5}px; color: ${config.text_color || defaultConfig.text_color};">${averageScore}%</div>
+              <div style="font-size: ${baseSize * 0.9}px; color: ${config.text_color || defaultConfig.text_color}; opacity: 0.7;">Average Score</div>
+            </div>
+            <div class="p-6 rounded-xl text-center card-texture" style="background-color: ${config.background_color || defaultConfig.background_color};">
+              <div class="text-4xl mb-2">🏆</div>
+              <div class="font-bold mb-1" style="font-size: ${baseSize * 1.5}px; color: ${config.text_color || defaultConfig.text_color};">${sortedResults.length > 0 ? sortedResults[0].percentage + '%' : 'N/A'}</div>
+              <div style="font-size: ${baseSize * 0.9}px; color: ${config.text_color || defaultConfig.text_color}; opacity: 0.7;">Top Score</div>
+            </div>
+          </div>
+
+          <div class="mb-4" style="font-size: ${baseSize * 1.2}px; color: ${config.text_color || defaultConfig.text_color}; font-weight: 600;">Recent Results</div>
+          
+          <div class="space-y-3 max-h-96 overflow-y-auto">
+            ${sortedResults.length === 0 ? `
+              <div class="text-center py-12 opacity-50">
+                <div class="text-5xl mb-3">📭</div>
+                <p style="font-size: ${baseSize}px; color: ${config.text_color || defaultConfig.text_color};">No quiz results yet</p>
+              </div>
+            ` : sortedResults.map((result, index) => `
+              <div class="p-4 rounded-lg card-texture border-2" style="background-color: ${config.background_color || defaultConfig.background_color}; border-color: ${config.secondary_button_color || defaultConfig.secondary_button_color}; border-opacity: 0.3;">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-4">
+                    <div class="text-2xl">${index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : '👤'}</div>
+                    <div>
+                      <div class="font-semibold" style="font-size: ${baseSize}px; color: ${config.text_color || defaultConfig.text_color};">${result.username}</div>
+                      <div class="opacity-60" style="font-size: ${baseSize * 0.8}px; color: ${config.text_color || defaultConfig.text_color};">${new Date(result.completed_at).toLocaleDateString()} at ${new Date(result.completed_at).toLocaleTimeString()}</div>
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <div class="font-bold" style="font-size: ${baseSize * 1.3}px; color: ${config.primary_button_color || defaultConfig.primary_button_color};">${result.percentage}%</div>
+                    <div class="opacity-60" style="font-size: ${baseSize * 0.8}px; color: ${config.text_color || defaultConfig.text_color};">${result.score}/${quizData.length}</div>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('back-button').addEventListener('click', () => {
+        quizState = 'welcome';
+        renderWelcome();
+      });
+    }
+
+    function render() {
+      applyStyles();
+      
+      if (quizState === 'welcome') {
+        renderWelcome();
+      } else if (quizState === 'quiz') {
+        renderQuestion();
+      } else if (quizState === 'results') {
+        renderResults();
+      } else if (quizState === 'adminLogin') {
+        renderAdminLogin();
+      } else if (quizState === 'adminDashboard') {
+        renderAdminDashboard();
+      } else if (quizState === 'addQuestion') {
+        renderAddQuestion();
+      } else if (quizState === 'modifyQuestion') {
+        renderModifyQuestion();
+      } else if (quizState === 'deleteQuestion') {
+        renderDeleteQuestion();
+      } else if (quizState === 'registeredUsers') {
+        renderRegisteredUsers();
+      }
+    }
+
+    async function onConfigChange(newConfig) {
+      Object.assign(config, newConfig);
+      render();
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (value) => {
+                config.background_color = value;
+                window.elementSdk.setConfig({ background_color: value });
+              }
+            },
+            {
+              get: () => config.card_color || defaultConfig.card_color,
+              set: (value) => {
+                config.card_color = value;
+                window.elementSdk.setConfig({ card_color: value });
+              }
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (value) => {
+                config.text_color = value;
+                window.elementSdk.setConfig({ text_color: value });
+              }
+            },
+            {
+              get: () => config.primary_button_color || defaultConfig.primary_button_color,
+              set: (value) => {
+                config.primary_button_color = value;
+                window.elementSdk.setConfig({ primary_button_color: value });
+              }
+            },
+            {
+              get: () => config.secondary_button_color || defaultConfig.secondary_button_color,
+              set: (value) => {
+                config.secondary_button_color = value;
+                window.elementSdk.setConfig({ secondary_button_color: value });
+              }
+            }
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => config.font_family || defaultConfig.font_family,
+            set: (value) => {
+              config.font_family = value;
+              window.elementSdk.setConfig({ font_family: value });
+            }
+          },
+          fontSizeable: {
+            get: () => config.font_size || defaultConfig.font_size,
+            set: (value) => {
+              config.font_size = value;
+              window.elementSdk.setConfig({ font_size: value });
+            }
+          }
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ["quiz_title", config.quiz_title || defaultConfig.quiz_title],
+          ["quiz_description", config.quiz_description || defaultConfig.quiz_description],
+          ["start_button_text", config.start_button_text || defaultConfig.start_button_text],
+          ["next_button_text", config.next_button_text || defaultConfig.next_button_text],
+          ["restart_button_text", config.restart_button_text || defaultConfig.restart_button_text],
+          ["register_button_text", config.register_button_text || defaultConfig.register_button_text],
+          ["admin_button_text", config.admin_button_text || defaultConfig.admin_button_text],
+          ["results_title", config.results_title || defaultConfig.results_title],
+          ["results_message", config.results_message || defaultConfig.results_message]
+        ])
+      });
+    }
+
+    initDataSDK();
+    render();
+    
+    // User PDF export removed — admin will view result sheet in-place
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a8471e6474ac784',t:'MTc2NDc3OTM4OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><iframe height="1" width="1" style="position: absolute; top: 0px; left: 0px; border: none; visibility: hidden;"></iframe>
+<script type="module" src="db.js"></script>
+ </body>
+</html>
